@@ -46,3 +46,9 @@ migrate-up:
 
 migrate-down:
 	@make migrate-action action=down
+
+start:
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/log && \
+	export POSTGRES_HOST=localhost && \
+	go mod tidy && \
+	go run ./cmd/todo/main.go
