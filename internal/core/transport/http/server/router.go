@@ -3,6 +3,7 @@ package core_http_server
 import (
 	"fmt"
 	"net/http"
+	core_http_middleware "todo/internal/core/transport/http/middleware"
 )
 
 type ApiVersion string
@@ -15,13 +16,15 @@ var (
 
 type APIVersionRouter struct {
 	*http.ServeMux
-	apiVersion ApiVersion
+	apiVersion  ApiVersion
+	middlewares []core_http_middleware.Middleware
 }
 
-func NewAPIVersionRouter(apiVersion ApiVersion) *APIVersionRouter {
+func NewAPIVersionRouter(apiVersion ApiVersion, middlewares ...core_http_middleware.Middleware) *APIVersionRouter {
 	return &APIVersionRouter{
-		ServeMux:   http.NewServeMux(),
-		apiVersion: apiVersion,
+		ServeMux:    http.NewServeMux(),
+		apiVersion:  apiVersion,
+		middlewares: middlewares,
 	}
 }
 
@@ -29,6 +32,13 @@ func (router *APIVersionRouter) RegisterRoutes(routes ...Route) {
 	for _, route := range routes {
 		pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
 
-		router.Handle(pattern, route.Handler)
+		router.Handle(pattern, route.WithMiddleware())
 	}
+}
+
+func (route *APIVersionRouter) WithMiddleware() http.Handler {
+	return core_http_middleware.ChainMiddleware(
+		route,
+		route.middlewares...,
+	)
 }

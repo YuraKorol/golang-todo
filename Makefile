@@ -14,7 +14,7 @@ env-cleanup:
 	@read -p "Do you want clean all volumes files environments? Danger for lost data. [y/N]: " ans; \
 	if [ "$$ans" = "y" ]; then \
 		docker-compose down todo-db-postgres && \
-		rm -rf out/pgdata && \
+		rm -rf ${PROJECT_ROOT}/out/pgdata && \
 		echo "Files of environments cleaned!"; \
 	else \
 		echo "Clean of environments is cancelled!"; \
@@ -51,4 +51,4 @@ start:
 	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/log && \
 	export POSTGRES_HOST=localhost && \
 	go mod tidy && \
-	go run ./cmd/todo/main.go
+	go run ${PROJECT_ROOT}/cmd/todo/main.go

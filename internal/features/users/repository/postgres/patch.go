@@ -6,9 +6,8 @@ import (
 	"fmt"
 	"todo/internal/core/domain"
 	core_errors "todo/internal/core/errors"
+	core_postgres_pool "todo/internal/core/repository/postgres/pool"
 	"uuid"
-
-	"github.com/jackc/pgx/v5"
 )
 
 func (repository *UsersRepository) PatchUser(ctx context.Context, userId uuid.UUID, user domain.User) (domain.User, error) {
@@ -27,7 +26,7 @@ func (repository *UsersRepository) PatchUser(ctx context.Context, userId uuid.UU
 	var userModel UserModel
 	err := row.Scan(&userModel.Id, &userModel.Version, &userModel.FullName, &userModel.PhoneNumber)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain.User{}, fmt.Errorf("user with ID='%d' concurently accessed: %w", userId, core_errors.ErrConflict)
 		}
 		return domain.User{}, fmt.Errorf("fail scan: %w", err)
